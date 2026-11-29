@@ -110,6 +110,14 @@ class PkgbuildTest(unittest.TestCase):
         self.assertEqual(shipped, expected)
         self.assertTrue(os.path.isfile(self.path("/usr/share/licenses/tabdock/LICENSE")))
 
+    def test_man_page_is_installed_with_the_version_filled_in(self):
+        self.sources()
+        self.assertEqual(self.run_function("package").returncode, 0)
+        with open(self.path("/usr/share/man/man1/tabdock.1")) as f:
+            text = f.read()
+        self.assertIn(f'TABDOCK 1 "{VERSION}"', text)
+        self.assertNotIn("@VERSION@", text)
+
     def test_the_packaged_panel_names_the_packaged_extension(self):
         self.sources()
         self.assertEqual(self.run_function("package").returncode, 0)
