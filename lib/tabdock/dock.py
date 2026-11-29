@@ -95,7 +95,7 @@ CSS = """
 .sp-section {{ padding: 0; color: alpha(@sp_fg, 0.7); }}
 .sp-row {{ border-left: 3px solid transparent; }}
 .sp-row:hover {{ background-color: mix(@sp_bg, @sp_fg, 0.08); }}
-.sp-row.active {{ background-color: mix(@sp_bg, @sp_fg, 0.14); border-left-color: {accent}; }}
+.sp-row.active {{ background-color: mix(@sp_bg, {accent}, 0.25); border-left-color: {accent}; }}
 .sp-row.active label {{ font-weight: bold; }}
 .sp-row.kbd {{ background-color: mix(@sp_bg, @sp_fg, 0.08); border-left-color: {accent}; box-shadow: inset 0 0 0 1px {accent}; }}
 .sp-tabbox {{ padding: 4px 10px 4px 19px; }}
@@ -206,7 +206,7 @@ def acc_class(colour):
 def browser_css(colours):
     """The rules for each browser colour in `colours` (a text readable on it where it fills something)."""
     return "".join(
-        f".sp-row.active.{acc_class(c)} {{ border-left-color: {c}; }}"
+        f".sp-row.active.{acc_class(c)} {{ background-color: mix(@sp_bg, {c}, 0.25); border-left-color: {c}; }}"
         f".sp-row.kbd.{acc_class(c)} {{ border-left-color: {c}; box-shadow: inset 0 0 0 1px {c}; }}"
         f".sp-row.sp-bhead.kbd.{acc_class(c)} {{ box-shadow: inset 0 0 0 2px @sp_bg; }}"
         f".sp-row.drop-before.{acc_class(c)} {{ box-shadow: inset 0 2px 0 0 {c}; }}"
