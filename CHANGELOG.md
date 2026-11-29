@@ -4,6 +4,7 @@
 
 - Add a man page (`man tabdock`), installed by `install.sh`.
 - Stop `tabdock --debug` on Wayland from printing an Xlib xauthority warning.
+- Tint the active row in its browser's colour so it stands out.
 
 ## 0.15.0
 
