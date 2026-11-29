@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.16.0
+
+The extension only changes its version number; installing the new one is optional.
+
 - Add a man page (`man tabdock`), installed by `install.sh`.
 - Stop `tabdock --debug` on Wayland from printing an Xlib xauthority warning.
 - Tint the active row in its browser's colour so it stands out.
