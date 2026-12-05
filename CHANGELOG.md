@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Stop the find window's arrow keys on container headers; Enter folds or unfolds them.
+
 ## 0.16.0
 
 The extension only changes its version number; installing the new one is optional.
