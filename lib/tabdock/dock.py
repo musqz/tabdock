@@ -1628,9 +1628,10 @@ class DockView:
             button.get_style_context().add_class("sp-newtab")
             button.connect("clicked", lambda _b: new_tab())
             box.pack_start(button, False, False, 0)
+        foldable = bool(tabs) and not self._query.strip()  # a match is never folded away, so there is nothing to fold
         return self._row(
             box, "section", cid, None, conn, browser_colour, (lambda: self._toggle(key)) if tabs else (lambda: None),
-            findable=empty, pick=new_tab if empty else None, keys={"new_tab": new_tab} if empty else None,
+            findable=empty or foldable, pick=new_tab if empty else None, keys={"new_tab": new_tab} if empty else None,
             draggable=cid != NO_CONTAINER and cid in known,
             menu=(self._container_menu(conn, container, state)
                   if "containers" in can and (cid == NO_CONTAINER or cid in known) else None),
@@ -1904,11 +1905,16 @@ class DockView:
         if 0 <= at < len(order):
             self._find_view(order[at])
 
+    def _folds(self, box):
+        """Enter on this row folds or unfolds it. A container section does, unless it is empty (Enter opens a tab there)."""
+        meta = self._meta[box]
+        return meta["kind"] in FOLD_KINDS or (meta["kind"] == "section" and "new_tab" not in meta["keys"])
+
     def _find_accept(self):
         """Enter in the find window: on a highlighted bookmark folder it opens or closes the folder, and on a browser
         header or a tab group's pill it folds or unfolds it; the window stays either way. Anything else is picked and the window closes."""
         box = self._highlighted()
-        if box is not None and self._meta[box]["kind"] in FOLD_KINDS:
+        if box is not None and self._folds(box):
             self._meta[box]["click"]()  # the list is rebuilt, and the same row is highlighted again
         else:
             self._dialog_finish(True)
@@ -2042,7 +2048,7 @@ class DockView:
         if self._dialog is not None and self._dialog is self._find_dialog:
             self._find_accept()
             return
-        if self._meta[box]["kind"] in FOLD_KINDS:
+        if self._folds(box):
             self._nav()
             self._meta[box]["click"]()
             return

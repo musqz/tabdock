@@ -1633,6 +1633,10 @@ class DockViewTest(unittest.TestCase):
     def listed_tabs(self, view):
         return [m["id"] for m in view._meta.values() if m["kind"] == "tab"]
 
+    def walked_rows(self, view):
+        """What the arrow keys stop on with nothing typed: the tabs and the container headers that fold."""
+        return [view._meta[b]["id"] for b in view._find_rows()]
+
     def test_find_narrows_the_list_as_you_type_across_workspaces_and_enter_picks_the_first(self):
         view = self.make()
         conn = object()
@@ -1682,7 +1686,7 @@ class DockViewTest(unittest.TestCase):
         view = self.make()
         conn = object()
         view.show([(conn, INFO, DRAG_STATE)])
-        order = self.listed_tabs(view)
+        order = self.walked_rows(view)
         view.find_btn.clicked()
         self.assertEqual(self.highlighted(view), [])
         event = Gdk.Event.new(Gdk.EventType.KEY_PRESS)
@@ -1697,7 +1701,7 @@ class DockViewTest(unittest.TestCase):
         view._dialog_entry.emit("activate")  # Enter
         self.assertEqual(self.activated, [(conn, order[1], 2)])  # what a click on that row does
         self.assertEqual(self.highlighted(view), [])
-        self.assertEqual(self.listed_tabs(view), order)
+        self.assertEqual(self.walked_rows(view), order)
 
     def test_find_ctrl_a_toggles_all_and_all_lists_the_browser_headers(self):
         view = self.make()
@@ -1723,7 +1727,7 @@ class DockViewTest(unittest.TestCase):
         view = self.make()
         conn = object()
         view.show([(conn, INFO, DRAG_STATE)])
-        order = self.listed_tabs(view)
+        order = self.walked_rows(view)
         view.nav_next()
         self.assertEqual(self.highlighted(view), [order[0]])
         view.nav_next()
@@ -1763,15 +1767,29 @@ class DockViewTest(unittest.TestCase):
         view.ws_next()
         self.assertEqual(len(self.commands), 2)
 
+    def test_find_enter_on_a_container_header_folds_it_and_the_window_stays(self):
+        view = self.make()
+        view.show([(object(), INFO, DRAG_STATE)])
+        view.find_btn.clicked()
+        self.key(view, Gdk.KEY_Down)  # the first container header
+        header = view._highlighted()
+        self.assertEqual(view._meta[header]["kind"], "section")
+        before = len(view._row_order)
+        view._dialog_entry.emit("activate")
+        self.assertIs(view._dialog, view._find_dialog)
+        self.assertTrue(view.collapsed)
+        self.assertNotEqual(len(view._row_order), before)
+
     def test_find_arrows_reach_an_empty_container_and_a_start_row(self):
         view = self.make()
         conn = object()
         view.show([(conn, INFO, STATE)], offline=[("Zen", "zen-browser"), ("Chromium", "chromium")])
         view.find_btn.clicked()
         rows = [(view._meta[b]["kind"], view._meta[b]["id"]) for b in view._find_rows()]
-        self.assertEqual(rows, [("tab", 10), ("tab", 11), ("section", "firefox-container-2"),
+        self.assertEqual(rows, [("section", "firefox-default"), ("tab", 10), ("section", "firefox-container-1"), ("tab", 11),
+                         ("section", "firefox-container-2"),
                                 ("offline", "zen-browser"), ("offline", "chromium")])
-        empty = view._find_rows()[2]
+        empty = view._find_rows()[4]
         view._meta[empty]["pick"]()
         self.assertEqual(self.commands[-1]["type"], "new_tab")
         view._dialog_entry.set_text("zen")
@@ -1824,6 +1842,9 @@ class DockViewTest(unittest.TestCase):
         view.show([(object(), INFO, STATE)])
         view.find_btn.clicked()
         self.key(view, Gdk.KEY_k, ctrl)  # nothing highlighted
+        self.assertEqual(self.commands, [])
+        self.key(view, Gdk.KEY_Down)  # the container header: no pin there
+        self.key(view, Gdk.KEY_k, ctrl)
         self.assertEqual(self.commands, [])
         self.key(view, Gdk.KEY_Down)  # tab 10
         self.key(view, Gdk.KEY_k, ctrl)
@@ -1938,7 +1959,7 @@ class DockViewTest(unittest.TestCase):
     def test_find_highlight_stops_at_the_ends_and_pages_and_jumps(self):
         view = self.make()
         view.show([(object(), INFO, NO_EMPTY_STATE)])
-        order = self.listed_tabs(view)
+        order = self.walked_rows(view)
         view.find_btn.clicked()
         self.key(view, Gdk.KEY_Up)  # from nothing: the last tab
         self.assertEqual(self.highlighted(view), [order[-1]])
@@ -1959,8 +1980,8 @@ class DockViewTest(unittest.TestCase):
         view = self.make()
         view.show([(object(), INFO, DRAG_STATE)])
         view.find_btn.clicked()
-        self.key(view, Gdk.KEY_Down)
-        self.key(view, Gdk.KEY_Down)  # "p2", tab 3 (the tabs of the Personal container come last)
+        for _ in range(3):
+            self.key(view, Gdk.KEY_Down)  # "p2", tab 3 (the tabs of the Personal container come last)
         view._dialog_entry.set_text("p")  # p1, p2, p3 match
         self.assertEqual(self.highlighted(view), [3])
         view._dialog_entry.set_text("mail")  # the highlighted tab is not listed any more
@@ -1996,7 +2017,7 @@ class DockViewTest(unittest.TestCase):
         view = self.make()
         conn = object()
         view.show([(conn, INFO, NO_EMPTY_STATE)])
-        order = self.listed_tabs(view)
+        order = self.walked_rows(view)
         super_ = Gdk.ModifierType.SUPER_MASK
         view.find_btn.clicked()
         self.assertTrue(self.key(view, Gdk.KEY_Down, super_))
