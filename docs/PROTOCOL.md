@@ -95,7 +95,7 @@ With no panel listening, the flag prints `tabdock: not running` and exits 1.
 | `side` | (none) | switches the panel to the other screen edge (`tabdock --side`) |
 | `new_workspace` | (none) | not the panel-to-extension command of that name: asks for a name, then makes a workspace in the browser in use (`tabdock --new-workspace`) |
 | `next`, `prev` | (none) | highlight the next or previous row and keep the panel open for 5 s (`tabdock --next`, `--prev`) |
-| `open` | (none) | opens the highlighted tab, or folds or unfolds the highlighted browser (`tabdock --open`) |
+| `open` | (none) | opens the highlighted tab, or folds or unfolds the highlighted browser, container or tab group (`tabdock --open`) |
 | `ws_next`, `ws_prev` | (none) | switches the browser in use to its next or previous workspace, stopping at the ends (`tabdock --ws-next`, `--ws-prev`) |
 | `toggle` | (none) | shows or hides the panel (`tabdock --toggle`) |
 | `wider`, `narrower` | (none) | changes the panel width by 40 px and saves it to `config.toml` (`tabdock --wider`, `--narrower`) |
