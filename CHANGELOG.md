@@ -2,11 +2,16 @@
 
 ## Unreleased
 
+## 0.17.0
+
+The extension only changes its version number; installing the new one is optional.
+
 - Stop the find window's arrow keys on container headers; Enter folds or unfolds them.
 
 ## 0.16.0
 
 The extension only changes its version number; installing the new one is optional.
+
 
 - Add a man page (`man tabdock`), installed by `install.sh`.
 - Stop `tabdock --debug` on Wayland from printing an Xlib xauthority warning.
@@ -16,12 +21,14 @@ The extension only changes its version number; installing the new one is optiona
 
 The extension only changes its version number; installing the new one is optional.
 
+
 - Keep the active tab listed when its container is folded.
 - Colour the find window and the other small dialogs like the panel.
 
 ## 0.14.1
 
 The extension only changes its version number; installing the new one is optional.
+
 
 - `tabdock --help` and `install.sh` say where to get the signed extension.
 - Reserve the panel's real width when pinned on Wayland, so windows no longer sit under a narrow panel.
@@ -30,12 +37,14 @@ The extension only changes its version number; installing the new one is optiona
 
 The extension only changes its version number; installing the new one is optional.
 
+
 - Show the version at the bottom right of the panel.
 - Take the panel's greys from `~/.config/gtk-3.0/noctalia.css` when it exists, and restyle when it changes.
 
 ## 0.13.0
 
 The extension only changes its version number; installing the new one is optional.
+
 
 - Add `margin_top` and `margin_bottom` to inset the panel from the top and bottom of the screen.
 - Wayland: `monitor` accepts an output name such as `HDMI-A-2` (needs python-pywayland).
@@ -44,6 +53,7 @@ The extension only changes its version number; installing the new one is optiona
 ## 0.12.0
 
 The extension only changes its version number; installing the new one is optional.
+
 
 - Add `tabdock --toggle` to show or hide the panel.
 - Add `hover = false` to stop the pointer from opening the panel.
@@ -54,12 +64,14 @@ The extension only changes its version number; installing the new one is optiona
 
 The extension only changes its version number; installing the new one is optional.
 
+
 - Open the find window beside the panel on Wayland, and the other dialogs on the panel's monitor; they take the keyboard at once.
 - Follow the active window on Wayland (labwc, sway); `follow = "hide"` and raising a browser on tab click work there. Needs `python-pywayland`.
 
 ## 0.10.0
 
 The extension only changes its version number; installing the new one is optional.
+
 
 - Run on Wayland compositors (labwc, sway) as a layer-shell panel; install `gtk-layer-shell`.
 - Drag the panel's inner edge to resize it.
@@ -77,6 +89,7 @@ Install the new signed extension in each browser (`docs/INSTALL.md`).
 
 The extension only changes its version number; installing the new one is optional.
 
+
 - Add Ctrl+A in Find: switch between `auto` and `all`. With `all` the arrows also stop on each browser's header; Enter folds it.
 - Add `tabdock --next`, `--prev`, `--open` and `--all`: move the highlight, open the row and switch `auto`/`all` without Find.
 - Add `tabdock --ws-next` and `--ws-prev`: switch workspace from a key.
@@ -91,6 +104,7 @@ The extension only changes its version number; installing the new one is optiona
 ## 0.7.0
 
 The extension only changes its version number; installing the new one is optional.
+
 
 - Add `launch_offline` to list installed browsers that are not connected; a click starts one.
 
