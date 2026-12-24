@@ -74,7 +74,7 @@ package() {
     done < <(find lib/tabdock -type f -not -path '*/__pycache__/*' -print0)
     install -Dm755 -t "$pkgdir$share/lib/native-host" lib/native-host/tabdock-nmhost
     install -Dm644 configs/config.toml "$pkgdir$share/configs/config.toml"
-    install -Dm644 extension/icons/icon-96.png "$pkgdir$share/icon.png"
+    install -Dm644 extension/icons/icon.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/tabdock.svg"
     install -Dm644 "$srcdir/$pkgname-$pkgver.xpi" "$pkgdir$share/$pkgname.xpi"
 
     install -d "$pkgdir/usr/bin"
@@ -87,7 +87,7 @@ package() {
         > "$pkgdir/usr/lib/mozilla/native-messaging-hosts/openbox_sidepanel.json"
 
     install -d "$pkgdir/usr/share/applications"
-    sed -e "s|@BIN@|/usr/bin/tabdock|" -e "s|@ICON@|$share/icon.png|" configs/tabdock.desktop.in \
+    sed -e "s|@BIN@|/usr/bin/tabdock|" -e "s|@ICON@|tabdock|" configs/tabdock.desktop.in \
         > "$pkgdir/usr/share/applications/tabdock.desktop"
 
     sed "s|@VERSION@|$pkgver|" man/tabdock.1 | install -Dm644 /dev/stdin "$pkgdir/usr/share/man/man1/tabdock.1"

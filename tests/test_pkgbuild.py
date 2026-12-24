@@ -100,7 +100,7 @@ class PkgbuildTest(unittest.TestCase):
         done = self.run_function("package")
         self.assertEqual(done.returncode, 0, done.stderr)
         share = self.path(SHARE)
-        for rel in ("tabdock", "VERSION", "configs/config.toml", "icon.png", "tabdock.xpi"):
+        for rel in ("tabdock", "VERSION", "configs/config.toml", "tabdock.xpi"):
             self.assertTrue(os.path.isfile(os.path.join(share, rel)), rel)
         self.assertTrue(os.access(os.path.join(share, "tabdock"), os.X_OK))
         self.assertEqual(os.readlink(self.path("/usr/bin/tabdock")), f"{SHARE}/tabdock")
@@ -146,7 +146,8 @@ class PkgbuildTest(unittest.TestCase):
         with open(self.path("/usr/share/applications/tabdock.desktop")) as f:
             entry = f.read()
         self.assertIn("Exec=/usr/bin/tabdock\n", entry)
-        self.assertIn(f"Icon={SHARE}/icon.png\n", entry)
+        self.assertIn("Icon=tabdock\n", entry)
+        self.assertTrue(os.path.isfile(self.path("/usr/share/icons/hicolor/scalable/apps/tabdock.svg")))
         self.assertNotIn("@", entry)
 
 
