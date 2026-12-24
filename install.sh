@@ -6,9 +6,10 @@
 #   ./install.sh --uninstall              remove exactly what install created
 #
 # Installed under $PREFIX/share/tabdock, with $PREFIX/bin/tabdock linking to it, the man page in
-# $PREFIX/share/man/man1, the native-messaging manifest that lets the browser start the relay, and
-# ~/.config/tabdock/config.toml to edit when you have none (never overwritten). Nothing outside those
-# paths is touched (your Openbox autostart is only mentioned, never edited).
+# $PREFIX/share/man/man1, the menu entry and its icon in ~/.local/share, the native-messaging
+# manifest that lets the browser start the relay, and ~/.config/tabdock/config.toml to edit when you
+# have none (never overwritten). Nothing outside those paths is touched (your Openbox autostart is
+# only mentioned, never edited).
 set -euo pipefail
 
 shopt -u patsub_replacement 2>/dev/null || true  # keep '&' in paths literal
@@ -23,6 +24,8 @@ receipt="$share/.installed"  # every path install created, one per line: what --
 manifest_name="openbox_sidepanel.json"  # named by the extension, which kept its name through the rename
 apps_dir="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 desktop_name="tabdock.desktop"
+# hicolor is the fallback; an icon theme with its own tabdock.svg wins
+icons_dir="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/scalable/apps"
 # an install from before the rename to tabdock: installing removes it, and so does --uninstall
 old_share="$PREFIX/share/openbox-sidepanel"
 old_bin="$PREFIX/bin/sidepanel"
@@ -82,6 +85,12 @@ tidy() {
     $SUDO find "$1" -depth -type d -empty -delete
 }
 
+# GTK trusts an existing icon-theme.cache until the theme's top directory changes
+refresh_icons() {
+    local top="${icons_dir%/scalable/apps}"
+    if [[ -d $top ]]; then touch -- "$top"; fi
+}
+
 install_files() {
     local f
     put 755 "$root/tabdock" "$share/tabdock"
@@ -92,7 +101,8 @@ install_files() {
     done < <(find "$root/lib/tabdock" -type f -not -path '*/__pycache__/*' -print0 | sort -z)
     put 755 "$root/lib/native-host/tabdock-nmhost" "$relay"
     put 644 "$root/configs/config.toml" "$share/configs/config.toml"
-    put 644 "$root/extension/icons/icon-96.png" "$share/icon.png"  # for the menu entry
+    SUDO='' put 644 "$root/extension/icons/icon.svg" "$icons_dir/tabdock.svg"  # per user, like the menu entry
+    refresh_icons
     put_man_page
 }
 
@@ -168,7 +178,7 @@ write_desktop_entry() {
     }
     content="$(<"$root/configs/tabdock.desktop.in")"
     content="${content//@BIN@/$exec_value}"
-    content="${content//@ICON@/$share/icon.png}"
+    content="${content//@ICON@/tabdock}"
     if [[ -e $file && "$(<"$file")" == "$content" ]]; then
         printf '%-10s %s\n' unchanged "$file"
     else
@@ -314,11 +324,12 @@ do_uninstall() {
     done
     tidy "$share"
     tidy "$old_share"
+    refresh_icons
 }
 
 case "${1:-}" in
     "") do_install ;;
     --uninstall) do_uninstall ;;
-    -h | --help) sed -n '2,11p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' ;;
+    -h | --help) sed -n '2,12p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' ;;
     *) echo "usage: $0 [--uninstall]" >&2; exit 2 ;;
 esac

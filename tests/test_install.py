@@ -270,7 +270,8 @@ class InstallTest(unittest.TestCase):
             text = f.read()
         self.assertIn(f"Exec={self.bin}\n", text)  # absolute: launchers do not share your shell's PATH
         icon = re.search(r"^Icon=(.*)$", text, re.M).group(1)
-        self.assertTrue(os.path.isfile(icon), icon)
+        self.assertEqual(icon, "tabdock")
+        self.assertTrue(os.path.isfile(os.path.join(self.home, ".local", "share", "icons", "hicolor", "scalable", "apps", "tabdock.svg")))
         self.assertNotIn("@", text)  # every placeholder was filled
         if shutil.which("desktop-file-validate"):
             checked = subprocess.run(["desktop-file-validate", entry], capture_output=True, text=True)
