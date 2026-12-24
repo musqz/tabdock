@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Let icon themes replace the menu entry's icon.
+
 ## 0.17.0
 
 The extension only changes its version number; installing the new one is optional.
